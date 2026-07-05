@@ -1,0 +1,100 @@
+<!--
+
+	Custom material template.
+
+	Defines a translucent liquid based on the game's "water", plus 6 color
+	variants. Here, the COLOR decides the EFFECT applied on contact: red burns,
+	green heals, and so on. init.lua cycles a flask through the 6 variants once
+	per second, so both the color and the effect change over time.
+
+	Key ideas:
+	  - <CellDataChild _parent="water"> copies water, then overrides a few fields.
+	  - status_effects="EFFECT" applies that status effect to anything the liquid
+	    stains (i.e. on contact). It is the same shorthand the game uses on water
+	    ("WET"), lava ("ON_FIRE"), etc.
+	  - <Graphics color="AARRGGBB"> sets a translucent tint (alpha 0x80 = ~50%).
+	  - Each material needs a UNIQUE name and a UNIQUE wang_color.
+	  - All variants share the custom tag [mattemplate], used by the reactions at
+	    the bottom of this file to mix with water (-> lava) and lava (-> water).
+
+ -->
+
+<Materials>
+
+	<!-- Base material. Colorless/white translucent, no effect. Shown in the creative (dev) material picker. -->
+	<CellDataChild
+		_parent="water"
+		name="mattemplate_liquid"
+		ui_name="$mat_mattemplate_liquid"
+		tags="[liquid],[mattemplate]"
+		wang_color="ff2be0d0"
+		liquid_stains="2"
+		gfx_glow="100"
+		show_in_creative_mode="1"
+		>
+		<Graphics color="80ffffff" />
+	</CellDataChild>
+
+	<!-- ============================ Color variants ============================ -->
+	<!-- Each inherits water, sets its own tint, and its own status_effects.       -->
+	<!-- The status_effects value is what maps a color to an effect on contact.    -->
+
+	<!-- red -> fire. ON_FIRE only shows the icon; the ignition attributes copied
+	     from lava are what actually set the target on fire. -->
+	<CellDataChild _parent="water" name="mattemplate_liquid_c1" ui_name="$mat_mattemplate_liquid"
+		tags="[liquid],[mattemplate]" wang_color="ff2be0d1" liquid_stains="2" gfx_glow="100"
+		status_effects="ON_FIRE" always_ignites_damagemodel="1" temperature_of_fire="90"
+		danger_fire="1" requires_oxygen="0" >
+		<Graphics color="80ff3030" />
+	</CellDataChild>
+
+	<!-- orange -> berserk -->
+	<CellDataChild _parent="water" name="mattemplate_liquid_c2" ui_name="$mat_mattemplate_liquid"
+		tags="[liquid],[mattemplate]" wang_color="ff2be0d2" liquid_stains="2" gfx_glow="100"
+		status_effects="BERSERK" >
+		<Graphics color="80ff9030" />
+	</CellDataChild>
+
+	<!-- yellow -> radioactive -->
+	<CellDataChild _parent="water" name="mattemplate_liquid_c3" ui_name="$mat_mattemplate_liquid"
+		tags="[liquid],[mattemplate]" wang_color="ff2be0d3" liquid_stains="2" gfx_glow="100"
+		status_effects="RADIOACTIVE" >
+		<Graphics color="80ffe030" />
+	</CellDataChild>
+
+	<!-- green -> healing -->
+	<CellDataChild _parent="water" name="mattemplate_liquid_c4" ui_name="$mat_mattemplate_liquid"
+		tags="[liquid],[mattemplate]" wang_color="ff2be0d4" liquid_stains="2" gfx_glow="100"
+		status_effects="HP_REGENERATION" >
+		<Graphics color="8030ff50" />
+	</CellDataChild>
+
+	<!-- blue -> wet -->
+	<CellDataChild _parent="water" name="mattemplate_liquid_c5" ui_name="$mat_mattemplate_liquid"
+		tags="[liquid],[mattemplate]" wang_color="ff2be0d5" liquid_stains="2" gfx_glow="100"
+		status_effects="WET" >
+		<Graphics color="803060ff" />
+	</CellDataChild>
+
+	<!-- purple -> teleportation -->
+	<CellDataChild _parent="water" name="mattemplate_liquid_c6" ui_name="$mat_mattemplate_liquid"
+		tags="[liquid],[mattemplate]" wang_color="ff2be0d6" liquid_stains="2" gfx_glow="100"
+		status_effects="TELEPORTATION" >
+		<Graphics color="80b040ff" />
+	</CellDataChild>
+
+	<!-- ============================== Reactions ============================== -->
+	<!-- Mixing with water turns our liquid into lava; mixing with lava turns it  -->
+	<!-- into water. The custom [mattemplate] tag lets one rule cover all variants. -->
+
+	<Reaction probability="100"
+		input_cell1="[mattemplate]"		input_cell2="water"
+		output_cell1="lava"				output_cell2="water" >
+	</Reaction>
+
+	<Reaction probability="100"
+		input_cell1="[mattemplate]"		input_cell2="[lava]"
+		output_cell1="water"			output_cell2="[lava]" >
+	</Reaction>
+
+</Materials>
